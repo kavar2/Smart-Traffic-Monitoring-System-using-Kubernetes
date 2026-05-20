@@ -1,0 +1,62 @@
+from flask import Flask, jsonify, request
+import random
+
+app = Flask(__name__)
+
+# Simulated traffic data
+roads = {
+    "Highway": 0,
+    "MainRoad": 0,
+    "CityCenter": 0,
+    "BridgeRoad": 0
+}
+
+# Home page
+@app.route("/")
+def home():
+    return """
+    <h1>Smart Traffic Monitoring System</h1>
+    <p>Endpoints:</p>
+    <ul>
+    <li>/traffic</li>
+    <li>/analyze</li>
+    </ul>
+    """
+
+# Generate traffic values
+@app.route("/traffic")
+def traffic():
+
+    for road in roads:
+        roads[road] = random.randint(10,100)
+
+    return jsonify(roads)
+
+# Analyze congestion
+@app.route("/analyze")
+def analyze():
+
+    result = {}
+
+    for road in roads:
+
+        vehicles = roads[road]
+
+        if vehicles < 30:
+            status = "Low Traffic"
+
+        elif vehicles < 70:
+            status = "Moderate Traffic"
+
+        else:
+            status = "Heavy Traffic"
+
+        result[road] = {
+            "vehicles": vehicles,
+            "status": status
+        }
+
+    return jsonify(result)
+
+if __name__ == "__main__":
+    app.run(debug=True)
